@@ -1,0 +1,20 @@
+{
+  "name": "1평 리어카 → 100층 빌딩주",
+  "short_name": "100층 빌딩주",
+  "description": "1평 붕어빵 리어카에서 100층 황금 빌딩주까지 — 탭으로 키우는 K-사장님 역전 성장 게임.",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "fullscreen", "browser"],
+  "orientation": "portrait",
+  "background_color": "#10131d",
+  "theme_color": "#141826",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

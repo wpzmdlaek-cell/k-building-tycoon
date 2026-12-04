@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#141826">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="100층 빌딩주">
+<meta name="description" content="1평 붕어빵 리어카에서 100층 황금 빌딩주까지 — 탭으로 키우는 K-사장님 역전 성장 게임">
+<title>1평 리어카 → 100층 빌딩주</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preload" href="jua-korean.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<div id="app">
+
+  <header id="hud">
+    <div class="hud__left">
+      <button class="hud__stagebtn" id="btnStage" aria-label="가게 정보">
+        <span class="hud__badge" id="hudBadge">1</span>
+        <span class="hud__texts">
+          <b class="hud__stage" id="stageName">1평 리어카</b>
+          <span class="hud__nick" id="nickText">사장님 ✎</span>
+        </span>
+      </button>
+    </div>
+    <div class="hud__cash">
+      <b id="cashText">0원</b>
+      <span id="incomeText">+0원/초</span>
+    </div>
+    <div class="hud__actions">
+      <button class="iconbtn" id="btnRank" aria-label="실시간 순위표">🏆</button>
+      <button class="iconbtn" id="btnSound" aria-label="소리 켜기/끄기">🔊</button>
+    </div>
+  </header>
+
+  <main id="sceneWrap">
+    <canvas id="scene" aria-label="내 가게 무대 — 탭해서 장사하기"></canvas>
+    <div class="scene__top">
+      <div class="assetChip" id="assetChip">총자산 <b id="assetText">0원</b></div>
+      <div class="scene__hint" id="tapHint">무대를 탭해서 장사하세요!</div>
+    </div>
+    <div class="scene__banner" id="stageBanner"></div>
+  </main>
+
+  <div id="feverWrap">
+    <span class="fever__label">🔥 피버</span>
+    <div class="fever__track"><i id="feverFill"></i></div>
+    <b id="feverPct">0%</b>
+    <button class="feverAd" id="btnFeverAd" type="button">⚡AD</button>
+  </div>
+
+  <nav id="tabs" role="tablist">
+    <button class="tab is-on" data-tab="shop" role="tab"><span class="tab__ico">🍳</span><span>가게</span></button>
+    <button class="tab" data-tab="staff" role="tab"><span class="tab__ico">🐱</span><span>알바</span></button>
+    <button class="tab" data-tab="estate" role="tab"><span class="tab__ico">🏢</span><span>부동산</span></button>
+  </nav>
+
+  <section id="panel">
+    <div class="panel__head">
+      <b id="panelTitle">가게 업그레이드</b>
+      <span id="panelSub">다음 단계까지</span>
+    </div>
+    <div class="panel__scroll" id="panelScroll"></div>
+  </section>
+
+  <div id="adBar">
+    <span class="ad__tag">AD</span>
+    <span class="ad__text" id="adText">사장님 가게를 더 크게 — 하단 배너 자리</span>
+  </div>
+</div>
+
+<!-- ============ 순위표 ============ -->
+<div class="modal" id="rankModal" aria-hidden="true">
+  <div class="sheet">
+    <div class="sheet__head">
+      <div>
+        <b class="sheet__title">🏆 실시간 재벌 순위</b>
+        <span class="sheet__sub" id="rankStatus">총자산 TOP 20 · 불러오는 중…</span>
+      </div>
+      <div class="sheet__tools">
+        <button class="mini" id="btnRankRefresh" aria-label="새로고침">↻</button>
+        <button class="mini" id="btnRankClose" aria-label="닫기">✕</button>
+      </div>
+    </div>
+    <div class="rank__me">
+      <span id="rankMeName">사장님</span>
+      <span id="rankMeScore">0원</span>
+      <button class="mini mini--submit" id="btnRankSubmit">순위 등록</button>
+    </div>
+    <div class="rank__list" id="rankList"></div>
+    <div class="rank__foot" id="rankFoot">총자산은 한 번이라도 달성한 최고 기록으로 올라갑니다.</div>
+  </div>
+</div>
+
+<!-- ============ 닉네임 ============ -->
+<div class="modal" id="nickModal" aria-hidden="true">
+  <div class="sheet sheet--small">
+    <div class="sheet__head">
+      <div>
+        <b class="sheet__title">사장님 이름</b>
+        <span class="sheet__sub">순위표에 이 이름으로 올라가요</span>
+      </div>
+      <button class="mini" id="btnNickClose" aria-label="닫기">✕</button>
+    </div>
+    <div class="nickbox">
+      <input id="nickInput" type="text" maxlength="10" inputmode="text" autocomplete="off" placeholder="예: 붕어빵사장">
+      <div class="nickbox__row">
+        <button class="btn btn--ghost" id="btnNickRandom">랜덤</button>
+        <button class="btn btn--gold" id="btnNickSave">저장</button>
+      </div>
+      <p class="nickbox__hint" id="nickHint">2~10자, 욕설은 자동으로 걸러져요.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 오프라인 보상 ============ -->
+<div class="modal" id="offlineModal" aria-hidden="true">
+  <div class="sheet sheet--small offline">
+    <div class="offline__ico">💤</div>
+    <b class="sheet__title" id="offlineTitle">쉬는 동안 0원을 벌었어요!</b>
+    <p class="offline__desc" id="offlineDesc">알바와 임대료가 알아서 일했어요</p>
+    <div class="offline__amount" id="offlineAmount">0원</div>
+    <div class="offline__btns">
+      <button class="btn btn--gold btn--wide" id="btnOfflineClaim">수령하기</button>
+      <button class="btn btn--ad btn--wide" id="btnOfflineDouble"><span class="ad__tag">AD</span> 2배 받기</button>
+    </div>
+    <p class="offline__note" id="offlineNote">최대 12시간까지 쌓여요</p>
+  </div>
+</div>
+
+<!-- ============ 리워드 광고 ============ -->
+<div class="modal" id="adModal" aria-hidden="true">
+  <div class="sheet sheet--small">
+    <div class="sheet__head">
+      <div>
+        <b class="sheet__title">리워드 광고</b>
+        <span class="sheet__sub" id="adModalSub">광고 자리를 준비하고 있어요</span>
+      </div>
+      <button class="mini" id="btnAdClose" aria-label="닫기">✕</button>
+    </div>
+    <div class="adMock" id="adMock">
+      <span class="adMock__tag">AD</span>
+      <div class="adMock__body">
+        <b id="adMockTitle">사장님 가게 홍보 영상</b>
+        <span id="adMockText">광고를 보면 보상이 2배!</span>
+      </div>
+      <div class="adMock__bar"><i id="adMockBar"></i></div>
+    </div>
+    <button class="btn btn--gold btn--wide" id="btnAdReward" disabled>보상 받기</button>
+    <p class="nickbox__hint">지금은 광고 네트워크 연동 전이라 테스트 보상으로 바로 지급돼요.</p>
+  </div>
+</div>
+
+<!-- ============ 가게 정보 ============ -->
+<div class="modal" id="stageModal" aria-hidden="true">
+  <div class="sheet sheet--small">
+    <div class="sheet__head">
+      <div>
+        <b class="sheet__title">내 가게</b>
+        <span class="sheet__sub">1평 리어카 → 100층 황금 빌딩</span>
+      </div>
+      <button class="mini" id="btnStageClose" aria-label="닫기">✕</button>
+    </div>
+    <div class="stageRoad" id="stageRoad"></div>
+    <p class="nickbox__hint">가게 단계가 오르면 무대가 실제로 바뀌고, 탭·자동 수익 배율이 함께 올라갑니다.</p>
+  </div>
+</div>
+
+<div id="toast" aria-live="polite"></div>
+<div id="fxLayer" aria-hidden="true"></div>
+
+<script src="audio.js?v=1"></script>
+<script src="art.js?v=1"></script>
+<script src="rank.js?v=1"></script>
+<script src="game.js?v=1"></script>
+</body>
+</html>
